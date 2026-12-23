@@ -1,0 +1,199 @@
+.erp {
+  --blue: #2b6cb0;
+  --dark: #1e4e8c;
+  --line: #cbd5e1;
+  --edge: #9ab1c9;
+  --muted: #475569;
+  --light: #f1f5f9;
+  --red: #b91c1c;
+  display: grid;
+  grid-template-columns: 204px minmax(0,1fr);
+  grid-template-rows: 56px 1fr;
+  min-height: 100dvh;
+  color: #0f172a;
+  background: #e9eef5;
+  font: 14px/1.45 "Segoe UI",system-ui,sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.erp *, .erp *::before { box-sizing: border-box; }
+.erp :is(h1,h2,h3,p,fieldset) { margin: 0; }
+.erp h1 { font-size: 24px; letter-spacing: -.6px; }
+.erp h2 { font-size: 16px; }
+.erp h3 { font-size: 14px; }
+.erp a { color: #185b9e; font-weight: 600; text-decoration: none; }
+.erp a:hover { text-decoration: underline; }
+.erp small { color: var(--muted); font-size: 13px; }
+.erp svg { flex: none; }
+.erp button, .erp .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--dark);
+  border: 1px solid #acc0d5;
+  border-radius: 3px;
+  background: white;
+  font: inherit;
+  font-weight: 600;
+  padding: 6px 12px;
+  min-height: 35px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.erp button:hover, .erp .btn:hover { background: #e4effd; border-color: var(--blue); }
+.erp .primary { background: var(--blue); color: white; border-color: var(--blue); }
+.erp .primary:hover { background: var(--dark); }
+.erp .danger { color: var(--red); border-color: #e9adad; }
+.erp .danger:hover { background: #fff1f2; border-color: var(--red); }
+.erp button:disabled { opacity: .55; cursor: default; }
+.erp :focus-visible { outline: 2px solid #317bd0; outline-offset: 2px; }
+.erp .appbar {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 22px;
+  background: var(--dark);
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.appbar strong { font-size: 20px; letter-spacing: -.6px; margin-right: auto; }
+.erp .appbar button { color: white; background: transparent; border-color: #ffffff70; margin-left: 10px; }
+.erp .appbar button:hover { background: #ffffff1c; }
+.erp .menu-toggle { display: none; }
+.appnav {
+  background: #f8fafc;
+  border-right: 1px solid var(--line);
+  padding: 4px 10px;
+  align-self: start;
+  height: calc(100dvh - 56px);
+  overflow: auto;
+  position: sticky;
+  top: 56px;
+}
+.erp .appnav h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin: 22px 12px 7px; color: #64748b; }
+.erp .appnav a { display: flex; gap: 11px; align-items: center; padding: 11px 12px; color: #33465e; border-radius: 3px; }
+.erp .appnav a:hover { background: #e9eef5; text-decoration: none; }
+.erp .appnav a.active { background: #dbeafe; color: var(--dark); box-shadow: inset 3px 0 var(--blue); }
+.erp main { min-width: 0; padding: 22px 26px 48px; }
+.loaded[aria-busy=true] { pointer-events: none; opacity: .65; }
+.erp .back { display: inline-block; margin: 0 0 8px; }
+.page-title, .panel-title, .toolbar, .erp .actions, .erp .summary, .erp .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.page-title, .panel-title, .erp .row { justify-content: space-between; }
+.page-title { margin: 0 0 16px; }
+.erp .panel { background: white; border: 1px solid var(--edge); border-radius: 3px; margin-bottom: 16px; overflow: hidden; }
+.erp .panel:last-child { margin-bottom: 0; }
+.panel-title { padding: 10px 15px; background: #f7faff; border-bottom: 1px solid var(--line); }
+.erp .pad, .toolbar, .erp .summary { padding: 14px 16px; }
+.erp .summary { gap: 15px 36px; }
+.erp .summary small { display: block; margin-bottom: 3px; }
+.erp .summary b { font-size: 15px; }
+.erp .stack { display: grid; gap: 12px; min-width: 0; }
+.erp .stack > * { min-width: 0; }
+.erp .count { color: var(--muted); margin-left: auto; font-size: 13px; }
+.erp .grid-wrap { overflow-x: auto; }
+.erp table { border-collapse: collapse; width: 100%; text-align: left; }
+.erp th { padding: 10px 14px; color: white; background: var(--blue); border-right: 1px solid #ffffff3d; font-size: 13px; white-space: nowrap; }
+.erp td { padding: 11px 14px; border: 1px solid #dae1eb; border-left: 0; overflow-wrap: anywhere; }
+.erp td > div { min-width: min-content; }
+.erp tr:nth-child(even) { background: #f8fafc; }
+.erp th:last-child, .erp td:last-child { border-right: 0; }
+.erp tr:last-child td { border-bottom: 0; }
+.erp tbody tr:hover { background: #f0f6fd; }
+.erp td button, .erp td .btn { padding: 4px 10px; min-height: 30px; font-size: 13px; }
+.erp .empty { padding: 64px 20px; text-align: center; color: var(--muted); }
+.erp .empty svg { width: 36px; height: 36px; color: #7598bb; display: block; margin: 0 auto 12px; }
+.erp .status { display: inline-block; color: var(--muted); background: #e9eef5; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 3px; white-space: nowrap; }
+.erp :is(.generated,.maintenance,.low) { color: #92400e; background: #fef3c7; }
+.erp :is(.accepted,.in-process,.planned) { color: var(--dark); background: #dbeafe; }
+.erp :is(.active,.available,.ready,.completed,.delivered,.stocked) { color: #116738; background: #dcfce7; }
+.erp :is(.rejected,.cancelled,.retired) { color: var(--red); background: #fee2e2; }
+.erp .negative { color: var(--red); font-weight: 600; }
+.erp .progress { display: grid; font-size: 12px; gap: 3px; color: var(--muted); white-space: nowrap; }
+.erp progress { width: 90px; height: 8px; accent-color: var(--blue); }
+.erp .notice { padding: 12px 15px; background: #f8fbff; border: 1px solid var(--line); white-space: pre-line; overflow-wrap: anywhere; }
+.erp .notice.warning { background: #fffbeb; border-color: #f5cc73; color: #85400a; border-left: 4px solid #f59e0b; }
+.erp .notice.fail { color: var(--red); background: #fff1f2; border-color: #f7c7c7; }
+.erp .notice a { margin-left: 6px; }
+.erp main > .notice, .erp .loaded > .notice { margin-bottom: 14px; }
+.erp .total { font-weight: 600; background: #dbeafe; color: var(--dark); text-align: right; padding: 11px 16px; }
+.erp input:not([type=checkbox]), .erp select, .erp textarea {
+  border: 1px solid #b3c4d6;
+  border-radius: 3px;
+  padding: 7px 10px;
+  font: inherit;
+  color: inherit;
+  background: white;
+  min-height: 36px;
+  min-width: 0;
+  max-width: 100%;
+}
+.erp .search { position: relative; width: min(100%,260px); }
+.erp .search svg { position: absolute; left: 10px; top: 9px; color: #64748b; }
+.erp .search input[type=search] { width: 100%; padding-left: 34px; }
+.erp .field { display: grid; gap: 5px; min-width: 0; align-content: start; }
+.erp .field > span, .erp legend { font-size: 13px; font-weight: 600; color: #334155; }
+.erp .field :is(input,select) { width: 100%; }
+.erp .fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.erp .line-item { padding: 12px; border: 1px solid var(--line); background: #f8fafc; border-radius: 3px; }
+.erp .item-amount { display: grid; align-content: center; gap: 4px; color: var(--dark); overflow-wrap: anywhere; }
+.erp .team { border: 1px solid var(--line); padding: 6px 10px; max-height: 160px; overflow: auto; min-width: 0; }
+.erp .team label { display: inline-flex; align-items: center; gap: 5px; margin-right: 15px; padding: 5px 0; cursor: pointer; }
+.erp .team input { margin: 0; width: 16px; height: 16px; }
+.erp dialog { width: min(480px,96vw); max-width: 96vw; max-height: 94dvh; padding: 0; color: inherit; border: 1px solid var(--edge); border-radius: 4px; }
+.erp dialog.wide { width: min(770px,96vw); }
+.erp dialog::backdrop { background: #0b223f65; }
+.erp dialog form { display: flex; flex-direction: column; max-height: calc(94dvh - 2px); }
+.erp dialog header, .erp dialog footer { display: flex; flex: none; align-items: center; justify-content: space-between; padding: 12px 18px; background: var(--dark); color: white; gap: 8px; }
+.erp dialog header button { font-size: 23px; color: white; border: none; padding: 0 6px; background: transparent; min-height: 26px; }
+.erp dialog header button:hover { background: #ffffff24; }
+.erp dialog footer { border-top: 1px solid var(--line); background: var(--light); justify-content: flex-end; flex-wrap: wrap; }
+.erp .editor-summary { margin-right: auto; color: var(--dark); overflow-wrap: anywhere; }
+.erp .editor-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.erp .editor-body { display: grid; gap: 14px; border: none; padding: 18px; min-width: 0; }
+.erp .editor-body > * { min-width: 0; }
+.erp form > .notice { max-height: 24vh; overflow: auto; }
+.erp .receipt { display: block; width: 100%; height: 62dvh; object-fit: contain; border: none; }
+@media(max-width:1050px) {
+  .erp { grid-template-columns: minmax(0,1fr); }
+  .erp .menu-toggle { display: inline-flex; border: none; padding: 5px; margin: 0; }
+  .appnav { position: fixed; left: 0; width: 240px; display: none; z-index: 4; }
+  .appnav.open { display: block; }
+  .menu-shade { position: fixed; inset: 56px 0 0; background: #0b223f55; z-index: 3; }
+  .erp main { padding: 16px; }
+}
+@media(max-width:760px) {
+  .erp .appbar { padding: 0 12px; gap: 6px; }
+  .appbar span { display: none; }
+  .appbar strong { font-size: 18px; }
+  .erp main { padding: 14px 10px 36px; }
+  .erp h1 { font-size: 21px; }
+  .erp .page-title { gap: 12px; }
+  .erp .toolbar, .erp .pad, .erp .summary { padding: 12px; }
+  .erp .search { width: 100%; }
+  .erp :is(table,tbody,tr) { display: block; }
+  .erp thead { display: none; }
+  .erp tr { border-top: 1px solid var(--edge); padding: 9px 13px; }
+  .erp td { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 5px 0; border: 0; text-align: right; }
+  .erp td::before { content: attr(data-label); color: var(--muted); flex: none; font-size: 13px; }
+  .erp td > div { min-width: 0; }
+  .erp td .actions { justify-content: flex-end; }
+  .erp td button, .erp td .btn, .erp button { min-height: 38px; }
+  .erp .editor-body { padding: 13px; }
+  .erp input:not([type=checkbox]), .erp select { font-size: 16px; }
+}
+@media(max-width:520px) {
+  .erp .fields { grid-template-columns: minmax(0,1fr); }
+  .erp .item-amount { display: flex; align-items: center; justify-content: space-between; }
+  .erp .editor-summary { width: 100%; }
+  .erp .appbar button { margin: 0; padding: 5px 8px; }
+  .erp .summary { gap: 12px 20px; }
+  .erp .empty { padding: 35px 12px; }
+}

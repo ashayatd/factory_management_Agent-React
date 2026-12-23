@@ -1,0 +1,67 @@
+.erp .step-layout {
+  display: grid;
+  grid-template-columns: clamp(226px, 24%, 310px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.erp .step-nav { position: sticky; top: 72px; }
+.erp .step-nav .panel-title { min-height: 56px; }
+.erp .step-list {
+  position: relative;
+  list-style: none;
+  padding: 8px;
+  margin: 0;
+  max-height: calc(100dvh - 148px);
+  overflow-y: auto;
+}
+.erp .step-list button {
+  position: relative;
+  justify-content: start;
+  width: 100%;
+  gap: 12px;
+  padding: 13px 10px;
+  border: 0;
+  color: #334155;
+  text-align: left;
+  outline-offset: -2px;
+  scroll-margin-top: 60px;
+}
+.erp .step-list button::before {
+  content: "";
+  position: absolute;
+  left: 25px;
+  inset-block: 0;
+  width: 2px;
+  background: var(--line);
+}
+.erp .step-list li:first-child button::before { top: 50%; }
+.erp .step-list li:last-child button::before { bottom: 50%; }
+.erp .step-number {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+}
+.erp .step-label { display: grid; flex: 1; min-width: 0; gap: 3px; }
+.erp .step-label small { font-weight: 400; }
+.erp .step-list [aria-current] { background: #e4effd; color: var(--dark); }
+.erp .step-list [aria-current] .step-number {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+@media (max-width: 840px) {
+  .erp .step-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .erp .step-nav { position: static; }
+  .erp .step-nav .panel-title { min-height: 0; }
+  .erp .step-list { max-height: max(150px, 36dvh); }
+  .erp .step-list button { padding-block: 8px; }
+  .erp .step-label { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; column-gap: 10px; }
+  .erp .step-list svg { transform: rotate(90deg); }
+}

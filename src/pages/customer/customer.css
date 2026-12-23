@@ -1,0 +1,10 @@
+.erp .cart-qty { width: 108px; }
+.erp .checkout { border: 0; padding: 0; min-width: 0; }
+.erp .checkout-row { align-items: end; gap: 16px; }
+.erp .checkout .notice.warning { margin-bottom: 14px; }
+.erp .customer-profile { max-width: 620px; }
+.erp .customer-profile input[readonly] { color: var(--muted); background: var(--light); }
+@media(max-width:520px) {
+  .erp .checkout-row > * { width: 100%; }
+  .erp .cart-qty { width: 96px; }
+}

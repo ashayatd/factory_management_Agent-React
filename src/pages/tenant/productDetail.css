@@ -1,0 +1,20 @@
+.erp .product-summary { overflow-wrap: anywhere; }
+.erp #step-details { scroll-margin-top: 72px; }
+.erp .recipe-heading, .erp .step-pagination {
+  border-top: 1px solid var(--line);
+  padding: 10px 15px;
+}
+.erp .step-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f7faff;
+}
+@media (max-width: 540px) {
+  .erp .product-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .erp .product-steps .panel-title, .erp .recipe-heading, .erp .step-pagination { padding-inline: 10px; }
+  .erp #step-details button { padding-inline: 8px; }
+  .erp .step-pagination small { font-size: 12px; }
+}

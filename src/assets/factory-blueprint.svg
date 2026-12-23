@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="#225898" stroke="#c6e6ff" stroke-width="1.1" stroke-linejoin="round">
+  <defs>
+    <g id="stack">
+      <path d="M-9 0h18l5 108q-14 9-28 0Z"/>
+      <path d="M-9 0q5 4 10 4v108q-9 0-15-4Z" stroke="none" fill="#538fc5"/>
+      <path d="M-9 7q9 6 18 0l.5 11q-9.5 6-19 0Zm-1 23q10 6 20 0l.5 11q-10.5 6-21 0Z" fill="#d7eeff" stroke="none"/>
+      <ellipse rx="9" ry="3.5" fill="#10396d"/>
+      <path d="M-12 53q12 8 24 0m-25 30q13 8 26 0" fill="none"/>
+    </g>
+    <g id="roof">
+      <path d="M40-6l96-48v26L40 20Z" fill="#16457e"/>
+      <path d="M0 0l96-48 40-6L40-6Z" fill="#4e8dc6"/>
+      <path d="M8-1.2l96-48M16-2.4l96-48M24-3.6l96-48M32-4.8l96-48" opacity=".65" stroke-width=".8"/>
+      <g transform="matrix(1 -.5 0 1 40 -6)">
+        <path d="M4 5h88v14H4Z" fill="#3077b5"/>
+        <path d="M15 5v14M26 5v14M37 5v14M48 5v14M59 5v14M70 5v14M81 5v14"/>
+      </g>
+    </g>
+    <g id="windows">
+      <path d="M0 0h68v11H0Z" fill="#174479"/>
+      <path d="M8 0v11m9-11v11m8-11v11m9-11v11m8-11v11m9-11v11m8-11v11"/>
+    </g>
+    <g id="bay">
+      <path d="M0 0h35v34H0Z" fill="#133e72"/>
+      <path d="M4 34V4h27v30M4 9h27M4 14h27M4 19h27M4 24h27M4 29h27" opacity=".75"/>
+      <path d="M-1-3h37v4H-1Z" stroke="none" fill="#ffbd42"/>
+    </g>
+    <g id="crate" stroke="#ffe4a3">
+      <path d="M0 0l12-6 12 6-12 6Z" fill="#ffda83"/>
+      <path d="M0 0l12 6v13L0 13Z" fill="#ffbd42"/>
+      <path d="M12 6l12-6v13l-12 6Z" fill="#d58c21"/>
+      <path d="M6-3l12 6v6" fill="none"/>
+    </g>
+    <g id="wheel">
+      <ellipse rx="5.5" ry="7.5" fill="#103766" transform="skewY(-26.565)"/>
+      <ellipse rx="2" ry="3" fill="#4186c4"/>
+    </g>
+  </defs>
+
+  <!-- Construction lines and foundation -->
+  <g stroke="#a1d6ff" stroke-width=".9" fill="none" opacity=".6">
+    <path d="M14 187l194 97m-7 1 184-92M5 185l54-27m333 31-51-25M183 277l55-27m-15 27-47-23"/>
+    <path d="M22 184v13m354-1v13m-172 66v13M36 50h14m-7-7v14m299-11h14m-7-7v14M38 248h14m-7-7v14m304-4h14m-7-7v14"/>
+    <path d="M22 174V88l150-75M376 179V97L215 16M43 50v89m306-93v133M66 70h270M93 101h286M204 34v242" stroke-dasharray="4 5"/>
+  </g>
+  <path d="M22 174v7l182 91 172-86v-7l-172 86Z" fill="#15457e"/>
+  <path d="M22 174l172-86 182 91-172 86Z" fill="#316eab"/>
+  <path d="M36 174l168 84 158-79M204 265v7" fill="none" stroke-dasharray="6 4"/>
+
+  <!-- Chimneys and storage tank -->
+  <use href="#stack" x="152" y="18"/>
+  <use href="#stack" x="116" y="40"/>
+  <path d="M51 155V99q0-13 21-13t21 13v56q-21 13-42 0Z" fill="#397ab6"/>
+  <path d="M72 86q21 0 21 13v56q-9 6-21 6Z" stroke="none"/>
+  <path d="M51 99q21 13 42 0m-42 19q21 13 42 0m-42 19q21 13 42 0M57 104v53m6-52v54" fill="none"/>
+  <ellipse cx="72" cy="86" rx="7" ry="2.5"/>
+
+  <!-- Production hall -->
+  <use href="#roof" x="110" y="98"/>
+  <use href="#roof" x="150" y="118"/>
+  <use href="#roof" x="190" y="138"/>
+  <path d="M110 98l40-6v26l40-6v26l40-6v88l-120-60Z" fill="#367bb9"/>
+  <path d="M110 105l120 60m-120-56 120 60m-80-51v51m40-31v61m12 7v-32l18 9v32" fill="none"/>
+  <path d="M131 102l12-2v9Zm40 20 12-2v9Zm40 20 12-2v9Z" fill="#18457f"/>
+  <g transform="matrix(1 -.5 0 1 230 158)">
+    <path d="M0 0h96v62H0Z" fill="#215592"/>
+    <path d="M0 7h96M0 12h96M48 12v50"/>
+    <use href="#bay" x="7" y="28"/>
+    <use href="#bay" x="54" y="28"/>
+  </g>
+
+  <!-- Office -->
+  <path d="M74 130l38-19 80 40-38 19Z" fill="#5999cd"/>
+  <path d="M82 130l30-15 72 36-30 15Z" fill="#3876b3"/>
+  <path d="M154 170l38-19v50l-38 19Z" fill="#17487f"/>
+  <path d="M154 176l38-19m-30 59v-26l22-11v26m-11-20v25m-11-11 22-11" fill="none"/>
+  <g transform="matrix(1 .5 0 1 74 130)">
+    <path d="M0 0h80v50H0Z" fill="#4183be"/>
+    <path d="M0 6h80M0 26h80M0 45h80"/>
+    <use href="#windows" x="6" y="11"/>
+    <use href="#windows" x="6" y="30"/>
+  </g>
+  <use href="#crate" x="164" y="215"/>
+  <use href="#crate" x="188" y="215"/>
+  <use href="#crate" x="176" y="222"/>
+  <use href="#crate" x="176" y="208"/>
+  <use href="#crate" x="329" y="171"/>
+  <use href="#crate" x="317" y="178"/>
+
+  <!-- Delivery truck -->
+  <g transform="translate(226 241)">
+    <path d="M0 0l-27-13.5v-7l78-39 27 13.5v7Z" fill="#143e70"/>
+    <path d="M23-18v-32l55-27.5v32Z" fill="#387bb6"/>
+    <path d="M23-50l-27-13.5 55-27L78-77.5Z" fill="#79b3de"/>
+    <path d="M23-50l-27-13.5v32L23-18Z"/>
+    <path d="M27-23v-26l47-23v25Zm43-47v25" fill="none"/>
+    <g stroke="#ffe7ad">
+      <path d="M0-6v-15l6-13 14-7v25Z" fill="#f5a623"/>
+      <path d="M0-6l-27-13.5v-15l6-13L6-34 0-21Z" fill="#ffbd42"/>
+      <path d="M6-34l-27-13.5 14-7L20-41Z" fill="#ffda83"/>
+      <path d="M-24-34l4-10 22 11-4 10Zm28 11 4-10 8-4v11Z" fill="#144373"/>
+      <path d="M-26-26l5 2m14 7 5 2m14-5 4-2" stroke-width="2"/>
+    </g>
+    <use href="#wheel" x="11" y="-6"/>
+    <use href="#wheel" x="62" y="-31"/>
+  </g>
+</svg>

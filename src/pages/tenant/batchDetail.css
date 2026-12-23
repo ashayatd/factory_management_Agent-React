@@ -1,0 +1,59 @@
+.erp .batch-page { overflow-wrap: anywhere; }
+.erp .batch-page .page-title { margin-bottom: 5px; }
+.erp .batch-code { margin-bottom: 16px; color: var(--muted); }
+.erp .batch-clock { display: inline-flex; align-items: center; gap: 6px; color: var(--dark); font-weight: 600; margin-right: 6px; }
+.erp .batch-page > .notice { margin-bottom: 14px; }
+.erp .batch-summary { align-items: flex-start; gap: 14px 30px; }
+.erp .batch-summary > div { display: grid; gap: 2px; }
+.erp .batch-summary a, .erp .batch-basis, .erp .batch-empty { font-size: 13px; }
+.erp .batch-basis { padding: 9px 16px; border-top: 1px solid var(--line); background: #f8fafc; }
+.erp .batch-basis summary { cursor: pointer; font-weight: 600; color: var(--dark); }
+.erp .batch-basis p { margin-top: 5px; color: var(--muted); }
+.erp .batch-page .step-layout { grid-template-columns: clamp(266px, 29%, 365px) minmax(0,1fr); }
+.erp .batch-page .step-label { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+.erp .batch-page .step-label small { grid-column: 1/-1; }
+.erp .batch-page .step-label strong { font-size: 15px; }
+.erp .batch-page .step-list button { padding-block: 15px; }
+.erp .batch-page .step-list button > svg { display: none; }
+.erp .batch-page .step-list [aria-current] { box-shadow: inset 3px 0 var(--blue); }
+.erp .batch-page .step-label .status { justify-self: end; }
+.erp .batch-late { color: var(--red); background: #fee2e2; }
+.erp .batch-delay { color: #92400e; }
+.erp .batch-work { padding: 16px; display: grid; gap: 15px; }
+.erp .batch-team, .erp .batch-timing, .erp .batch-times { display: flex; flex-wrap: wrap; gap: 12px 26px; }
+.erp .batch-team > div, .erp .batch-timing > div, .erp .batch-times > div,
+.erp .batch-usage > div { display: grid; align-content: start; gap: 2px; }
+.erp .batch-team b { font-size: 16px; }
+.erp .batch-timing { padding: 14px 16px; background: #eef5ff; color: var(--dark); border-radius: 5px; }
+.erp .batch-timing > div { flex: 1 1 120px; }
+.erp .batch-timing b { font-size: 18px; }
+.erp .batch-timing .batch-elapsed { font-size: 29px; line-height: 1.25; }
+.erp .batch-times > div { flex: 1 1 130px; }
+.erp .batch-times strong { font-size: 13px; }
+.erp .batch-actions, .erp .batch-empty { border-top: 1px solid var(--line); padding: 13px 16px; }
+.erp .batch-actions { background: #f7faff; }
+.erp .batch-actions small { margin-right: 6px; }
+.erp .batch-empty { display: flex; gap: 6px 12px; flex-wrap: wrap; }
+.erp .batch-undo { margin-top: 14px; text-align: right; }
+.erp .batch-usage { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: center; }
+.erp .shortage { display: block; font-size: 13px; }
+@media (max-width: 840px) {
+  .erp .batch-page .step-layout { grid-template-columns: minmax(0,1fr); }
+  .erp .batch-page .step-list button { padding-block: 9px; }
+  .erp .batch-page .step-label small { display: inline; }
+}
+@media (max-width: 540px) {
+  .erp .batch-summary, .erp .batch-times, .erp .batch-team, .erp .batch-timing {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+  }
+  .erp .batch-work, .erp .batch-timing, .erp .batch-actions { padding: 12px; }
+  .erp .batch-timing > div:last-child, .erp .batch-summary > div:last-child { grid-column: 1/-1; }
+  .erp .batch-timing .batch-elapsed { font-size: 23px; }
+  .erp .batch-page #step-details .panel-title { padding: 10px 12px; }
+  .erp .batch-page #step-details .panel-title .actions { justify-content: space-between; flex: 1 1 auto; }
+  .erp .batch-page #step-details .actions button { min-height: 42px; }
+  .erp .batch-page .step-list { max-height: max(175px, 39dvh); }
+  .erp .batch-page .step-list button { padding-inline-end: 6px; }
+}

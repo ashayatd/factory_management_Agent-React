@@ -38,7 +38,7 @@ Written for: you, and the agent chat that will build the pages.
 - **LALA can:** upload or open a receipt (photo or PDF, up to 10 MB), and press "Add to raw material" on each item.
 - **Important:** an item is **not in stock until it is added**. LALA picks an existing material with the same unit, or creates a new one.
 - **API:** `GET /tenant/purchase/{id}`, `POST /tenant/purchase/{id}/media`, `GET /tenant/purchase/{id}/media/{media_id}`, `POST /tenant/purchase/item/{item_id}/raw-material`
-- **Pending item edits** use `PATCH /tenant/purchase/item/{item_id}` before an item enters stock. See [the API contract](docs/purchase-item-edit.md).
+- **Purchase corrections** use `PATCH /tenant/purchase/item/{item_id}` for pending items. For unused stock with the full quantity remaining, use `PATCH /tenant/purchase/item/{item_id}/stocked` to correct the unit cost, quantity or expiry date. See [the API contract](docs/purchase-item-edit.md).
 
 **7. Raw materials** (`/tenant/raw-materials`)
 - **For:** seeing how much raw material is left.

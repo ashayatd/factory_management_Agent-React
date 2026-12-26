@@ -1,10 +1,24 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../../api/api'
-import { date, localTime, money } from './format'
+import { date, localTime, money, qty } from './format'
 import { Editor, Field, Lines, List, Load, Progress, Status, Title } from './ui'
 
 const statuses = ['generated', 'accepted', 'in-process', 'ready', 'delivered', 'rejected', 'cancelled']
+
+// Orders must be a multiple of the product's batch size. Re-mount the quantity when the product changes.
+function OrderLine({ products }) {
+  const [product, setProduct] = useState(null)
+  const size = product?.standard_batch_size ?? 1
+  return <div className="fields">
+    <Field label="Product" name="product_id" onChange={e => setProduct(products.find(p => p.id === Number(e.target.value)) ?? null)}>
+      <option value="">Select product</option>
+      {products.map(p => <option key={p.id} value={p.id}>{p.name} · {p.sku} · {money(p.base_price)}</option>)}
+    </Field>
+    <Field key={size} label="Quantity" type="number" min={size} step={size} max={1000000} name="qty" value={size}
+      hint={product && 'Multiples of ' + qty(size) + ' ' + product.unit} />
+  </div>
+}
 
 function NewOrder({ products, close }) {
   const navigate = useNavigate()
@@ -23,13 +37,7 @@ function NewOrder({ products, close }) {
     </div>
     <Field label="Delivery deadline" name="delivery_deadline" type="datetime-local" min={localTime()} value={localTime(24)} />
     {products.length ? <Lines max={Math.min(products.length, 100)}>
-      <div className="fields">
-        <Field label="Product" name="product_id">
-          <option value="">Select product</option>
-          {products.map(p => <option key={p.id} value={p.id}>{p.name} · {p.sku} · {money(p.base_price)}</option>)}
-        </Field>
-        <Field label="Quantity" type="number" min={1} max={1000000} name="qty" value={1} />
-      </div>
+      <OrderLine products={products} />
     </Lines> : <p className="notice">No active products. <Link to="/tenant/products">Manage products</Link></p>}
   </Editor>
 }

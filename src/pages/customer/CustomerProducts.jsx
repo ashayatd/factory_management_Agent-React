@@ -21,12 +21,14 @@ function AddToCart({ product }) {
   }
 
   if (otherFactory) return <small>Different factory</small>
-  if (!remaining || (!item && cart.length >= 100)) return <Link to="/customer/cart">Cart limit reached</Link>
+  if (remaining < product.order_multiple || (!item && cart.length >= 100)) return <Link to="/customer/cart">Cart limit reached</Link>
   return <form className="actions" onSubmit={add}>
-    <input className="cart-qty" aria-label={'Quantity for ' + product.name} name="qty" type="number"
-      min={1} max={remaining} defaultValue={1} required />
+    <input className="cart-qty" aria-label={'Quantity for ' + product.name + ' in ' + product.unit} name="qty" type="number"
+      min={product.order_multiple} step={product.order_multiple} max={remaining} defaultValue={product.order_multiple} required
+      title={'Multiples of ' + qty(product.order_multiple) + ' ' + product.unit} />
+    <span>{product.unit}</span>
     <button className="primary" type="submit">Add to cart</button>
-    {item && <span role="status"><Link to="/customer/cart">{qty(item.qty)} in cart</Link></span>}
+    {item && <span role="status"><Link to="/customer/cart">{qty(item.qty)} {product.unit} in cart</Link></span>}
   </form>
 }
 
@@ -59,7 +61,8 @@ function Catalogue({ products }) {
     </Panel>
     {Array.from(factories, ([id, rows]) => <Panel key={id} title={rows[0].business_name}>
       <Table rows={rows} columns={['Product', 'Unit price', 'Shelf life', 'Quantity']}
-        cells={p => [<b key="product">{p.name}</b>, money(p.base_price),
+        cells={p => [<span key="product"><b>{p.name}</b><br /><small>Multiples of {qty(p.order_multiple)} {p.unit}</small></span>,
+          money(p.base_price) + ' / ' + p.unit,
           p.shelf_life_days && (p.shelf_life_days === 1 ? '1 day' : p.shelf_life_days + ' days'),
           <AddToCart key="add" product={p} />]} />
     </Panel>)}

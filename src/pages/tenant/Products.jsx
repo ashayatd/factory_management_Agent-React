@@ -14,7 +14,7 @@ export default function Products() {
       empty="No products yet. Add a product, then set up its manufacturing steps."
       columns={['Product', 'SKU', 'Batch size', 'Unit price', 'Shelf life', 'Status', 'Actions']}
       cells={p => [
-        <Link key="product" to={'/tenant/products/' + p.id}>{p.name}</Link>, p.sku, qty(p.standard_batch_size),
+        <Link key="product" to={'/tenant/products/' + p.id}>{p.name}</Link>, p.sku, qty(p.standard_batch_size) + ' ' + p.unit,
         money(p.base_price), p.shelf_life_days && p.shelf_life_days + ' days', <Status key="status" value={status(p)} />,
         <div key="actions" className="actions">
           <Link className="btn" to={'/tenant/products/' + p.id}>Steps & recipe</Link>
@@ -34,9 +34,10 @@ export default function Products() {
       {product.id && <Field label="SKU" name="sku" value={product.sku} maxLength={100} />}
       <div className="fields">
         <Field label="Standard batch size" name="standard_batch_size" type="number" value={product.standard_batch_size} min={1} max={1000000} />
+        <Field label="Unit" name="unit" value={product.unit ?? 'pcs'} maxLength={20} hint="e.g. pcs, kg, m" />
         <Field label="Unit price (₹)" name="base_price" type="number" step="0.01" value={product.base_price} />
+        <Field label="Shelf life in days (optional)" name="shelf_life_days" type="number" min={1} max={1000000} optional value={product.shelf_life_days} />
       </div>
-      <Field label="Shelf life in days (optional)" name="shelf_life_days" type="number" min={1} max={1000000} optional value={product.shelf_life_days} />
     </Editor>}
   </>}</Load>
 }

@@ -28,7 +28,7 @@ function MaterialInput({ material, inventory }) {
   </div>
 }
 
-function CompleteStep({ batch, step, close, saved, employees, machines, inventory }) {
+function CompleteStep({ batch, step, unit, close, saved, employees, machines, inventory }) {
   const next = batch.steps[batch.steps.indexOf(step) + 1]
   const last = !next
   const team = step.employees.map(e => e.id)
@@ -52,9 +52,9 @@ function CompleteStep({ batch, step, close, saved, employees, machines, inventor
     <MachinePicker machines={machines} value={step.machine?.id} />
     {!!step.materials.length && <p className="notice">Completing this step deducts the quantities below from raw materials.</p>}
     {step.materials.map(m => <MaterialInput key={m.raw_material_id} material={m} inventory={inventory} />)}
-    {next && <p className="notice">Completing this step starts <b>{next.step_name}</b> immediately.</p>}
+    {next?.status === 'pending' && <p className="notice">Completing this step starts <b>{next.step_name}</b> immediately.</p>}
     {last && <>
-      <h3>Final output · {qty(batch.planned_qty)} planned</h3>
+      <h3>Final output · {qty(batch.planned_qty)} {unit} planned</h3>
       <div className="fields">
         <Field type="number" name="good_qty" label="Good quantity" max={1000000} value={batch.planned_qty} />
         <Field type="number" name="scrap_qty" label="Scrap quantity" max={1000000} value={0} />
@@ -79,14 +79,14 @@ function Deadline({ order, batch, now }) {
 }
 
 function BatchSummary({ batch, info, orderId, now }) {
-  const { plan, order, costs } = info
+  const { plan, order, costs, product } = info
   const unknown = info.batch ? 'Unavailable' : 'Loading…'
   return <Panel>
     <div className="summary batch-summary">
-      <div><small>Planned quantity</small><b>{qty(batch.planned_qty)} units</b></div>
-      <div><small>Rounds (estimated)</small>
-        <b>{plan ? qty(plan.count) + (plan.count === 1 ? ' round' : ' rounds') + ' of up to ' + qty(plan.size) : unknown}</b>
-        {plan && plan.last !== plan.size && <small>Last round · {qty(plan.last)} {plan.last === 1 ? 'unit' : 'units'}</small>}
+      <div><small>Planned quantity</small><b>{qty(batch.planned_qty)} {product?.unit}</b></div>
+      <div><small>Runs per step (estimated)</small>
+        <b>{plan ? plan.steps.map(s => qty(s.runs)).join(' · ') : unknown}</b>
+        {plan && <small>{plan.steps.map(s => s.step_name).join(' · ')}</small>}
       </div>
       {orderId && <>
         <div><small>Customer</small><b>{order?.customer_name || unknown}</b>
@@ -102,10 +102,10 @@ function BatchSummary({ batch, info, orderId, now }) {
       </div>}
     </div>
     {info.batch && batch.status !== 'cancelled' && <details className="batch-basis">
-      <summary>How rounds and costs are estimated</summary>
-      <p>{plan ? 'The number of rounds uses the current standard batch size. A partial last round takes the full scheduled time.' :
+      <summary>How runs and costs are estimated</summary>
+      <p>{plan ? 'Each step makes the batch in runs of its own capacity per run, or the product\'s standard batch size when no capacity is set. A partial last run takes the full run time. Steps overlap, so a step can wait between runs.' :
         'The current product and its step times could not be matched reliably to this saved batch.'}</p>
-      <p>{costs ? 'Each assigned worker and machine uses its configured minutes per round at current hourly rates. This estimate excludes materials and may differ from actual cost.' :
+      <p>{costs ? 'Each assigned worker and machine uses its configured minutes per run, times the runs of that step, at current hourly rates. This estimate excludes materials and may differ from actual cost.' :
         'A cost estimate requires matching step times, assignments and hourly rates. Actual costs are unavailable.'}</p>
     </details>}
   </Panel>
@@ -117,11 +117,15 @@ function StepStatus({ step, batch, now }) {
   const late = timing(step, now).remaining < 0
   if (late) return <span className="status batch-late">{running ? 'Running late' : 'Finished late'}</span>
   if (running) return <span className="status in-process">Running</span>
-  if (batch.status === 'in-process' && step.sequence === batch.steps_done + 2) return <span className="status">Up next</span>
+  // Up next: the first pending step. Its previous step has started, so it can start early.
+  const previous = batch.steps[batch.steps.indexOf(step) - 1]
+  if (batch.status === 'in-process' && step.status === 'pending' && previous && previous.status !== 'pending') {
+    return <span className="status">Up next</span>
+  }
   return <Status value={step.status} />
 }
 
-function StepTimes({ step, now, plan, index }) {
+function StepTimes({ step, now, plan, index, unit }) {
   const { planned, elapsed, startDelta, remaining } = timing(step, now)
   const running = step.status === 'in-process'
   const late = remaining < 0
@@ -139,7 +143,10 @@ function StepTimes({ step, now, plan, index }) {
         </b>
       </div>}
       <div><small>Planned duration</small><b>{duration(planned)}</b>
-        {round && <small>{plan.count} × {qty(round.duration_minutes)} min</small>}
+        {round && <small>
+          {qty(round.runs)} {round.runs === 1 ? 'run' : 'runs'} × {qty(round.duration_minutes)} min
+          (up to {qty(round.capacity)} {unit} per run)
+        </small>}
       </div>
     </div>
     <div className="batch-times">
@@ -168,7 +175,7 @@ function BatchStep({ batch, step, index, inventory, info, now, action }) {
           <div><small>Machine</small><b>{step.machine?.name || 'None'}</b></div>
         </div>
         {step.instruction && <p className="notice">{step.instruction}</p>}
-        <StepTimes {...{ step, now, index }} plan={info.plan} />
+        <StepTimes {...{ step, now, index }} plan={info.plan} unit={info.product?.unit} />
       </div>
       {step.materials.length ? <Table columns={['Material', 'Planned', 'In stock', 'Used']} rows={step.materials}
         cells={m => [m.name, qty(m.planned_qty) + ' ' + m.base_unit,
@@ -179,7 +186,7 @@ function BatchStep({ batch, step, index, inventory, info, now, action }) {
             Edit recipe for future batches
           </Link>}
         </div>}
-      {step.status === 'in-process' && next && <div className="batch-actions">
+      {step.status === 'in-process' && next?.status === 'pending' && <div className="batch-actions">
         <small>Up next</small> <b>{next.step_name} · {teamName(next)}</b>
       </div>}
     </Panel>
@@ -220,9 +227,20 @@ function Batch({ batch, saved, reload }) {
       ? <Action className="primary" run={() => change(batch.id + '/start')}>Start batch</Action>
       : <button onClick={() => select(null)}>Back to first step</button>
   } else if (running) {
-    action = current === running
-      ? <button className="primary" onClick={() => edit(true)}>Complete step</button>
-      : <button onClick={() => select(null)}>Back to {running.step_name}</button>
+    // Several steps can run at once, but they complete in order: only the first running step completes.
+    const previous = batch.steps[batch.steps.indexOf(current) - 1]
+    if (current === running) {
+      action = <button className="primary" onClick={() => edit(true)}>Complete step</button>
+    } else if (current.status === 'in-process') {
+      action = <small>Finishes after {previous.step_name}</small>
+    } else if (batch.status === 'in-process' && current.status === 'pending' && previous && previous.status !== 'pending') {
+      action = <Action className="primary" run={async () => {
+        await change('step/' + current.id + '/start')
+        select(current.id)
+      }}>Start step</Action>
+    } else {
+      action = <button onClick={() => select(null)}>Back to {running.step_name}</button>
+    }
   }
 
   return <div className="batch-page">
@@ -250,10 +268,10 @@ function Batch({ batch, saved, reload }) {
       <BatchStep step={current} index={batch.steps.indexOf(current)} {...{ batch, now, inventory, info, action }} />
     </div>}
     {canUndo && <div className="batch-undo">
-      <Action confirm="Undo this step and reverse its stock changes?" run={() => change('step/' + lastDone.id + '/undo')}>Undo last step</Action>
+      <Action confirm="Undo this step? Steps started after it go back to pending, and its stock changes are reversed." run={() => change('step/' + lastDone.id + '/undo')}>Undo last step</Action>
     </div>}
     {editing && running && <Load paths={['employee', 'machine']} close={() => edit(false)}>{([employees, machines]) =>
-      <CompleteStep {...{ batch, inventory, employees, machines }} step={running} close={() => edit(false)} saved={updated} />
+      <CompleteStep {...{ batch, inventory, employees, machines }} unit={info.product?.unit} step={running} close={() => edit(false)} saved={updated} />
     }</Load>}
   </div>
 }

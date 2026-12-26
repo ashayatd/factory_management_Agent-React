@@ -107,11 +107,13 @@ export function List({ rows, search, statuses, status = row => row.status, child
   </Panel>
 }
 
-export function Field({ label, children, value, optional, type = 'text', ...props }) {
+export function Field({ label, children, value, optional, hint, type = 'text', ...props }) {
   const options = { defaultValue: value ?? '', required: !optional, ...props }
   return <label className="field"><span>{label}</span>
     {children ? <select {...options}>{children}</select> :
-      <input type={type} min={type === 'number' ? 0 : undefined} {...options} />}
+      type === 'textarea' ? <textarea rows={3} {...options} /> :
+        <input type={type} min={type === 'number' ? 0 : undefined} {...options} />}
+    {hint && <small>{hint}</small>}
   </label>
 }
 

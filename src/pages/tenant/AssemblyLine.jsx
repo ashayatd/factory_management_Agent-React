@@ -7,14 +7,16 @@ import Planner from './Planner'
 
 const statuses = ['planned', 'in-process', 'completed', 'cancelled']
 
+// Steps overlap, so more than one step can be running.
 function RunningStep({ batch, now }) {
-  const step = batch.steps.find(s => s.status === 'in-process')
-  if (!step) return '—'
-  const late = timing(step, now).remaining < 0
+  const steps = batch.steps.filter(s => s.status === 'in-process')
+  if (!steps.length) return '—'
   return <div className="running-step">
-    <b>{step.step_name}</b> {late && <span className="negative">Late</span>}
-    <div>{step.employees.map(e => e.name).join(', ') || 'Unassigned'}</div>
-    {step.started_at && <small>Started {date(step.started_at)}</small>}
+    {steps.map(step => <div key={step.id}>
+      <b>{step.step_name}</b> {timing(step, now).remaining < 0 && <span className="negative">Late</span>}
+      <div>{step.employees.map(e => e.name).join(', ') || 'Unassigned'}</div>
+      {step.started_at && <small>Started {date(step.started_at)}</small>}
+    </div>)}
   </div>
 }
 

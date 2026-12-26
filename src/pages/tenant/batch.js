@@ -46,29 +46,33 @@ export function batchProduct(batch, products, order) {
   return matches.length === 1 ? matches[0] : null
 }
 
+// Each step makes the batch in runs of its own capacity (default: the product's batch size).
+// Steps overlap, so a step can wait between runs: its planned time is at least runs × minutes.
+// Keep the saved batch schedule authoritative when a product has since changed.
 export function roundPlan(batch, product, steps) {
-  const size = batch.standard_batch_size ?? product?.standard_batch_size
-  if (!(size > 0)) return null
-  const count = Math.ceil(batch.planned_qty / size)
-  // Keep the saved batch schedule authoritative when a product has since changed.
-  const matches = steps?.length === batch.steps.length && batch.steps.every((s, i) => {
+  if (!(product?.standard_batch_size > 0) || steps?.length !== batch.steps.length) return null
+  const plan = batch.steps.map((s, i) => {
     const source = steps[i]
-    return s.sequence === source.sequence && s.step_name === source.step_name &&
-      timing(s).planned === source.duration_minutes * count * 60000
+    const capacity = source.batch_capacity ?? product.standard_batch_size
+    const runs = Math.ceil(batch.planned_qty / capacity)
+    const planned = timing(s).planned
+    const matches = s.sequence === source.sequence && s.step_name === source.step_name &&
+      planned != null && runs * source.duration_minutes * 60000 <= planned
+    return matches ? { ...source, runs, capacity, last: batch.planned_qty - (runs - 1) * capacity } : null
   })
-  if (!matches && !batch.standard_batch_size) return null
-  return { count, size, last: batch.planned_qty - (count - 1) * size, steps: matches ? steps : null }
+  return plan.every(Boolean) ? { steps: plan } : null
 }
 
 export function costEstimate(batch, plan, employees, machines) {
-  if (!plan?.steps || !employees || !machines || !batch.steps.length) return null
+  if (!plan || !employees || !machines || !batch.steps.length) return null
   const rates = new Map(employees.map(e => [e.id, e.pay_rate]))
   const machineRates = new Map(machines.map(m => [m.id, m.operating_cost_per_hour]))
   let labour = 0
   let equipment = 0
   for (const [index, step] of batch.steps.entries()) {
     const source = plan.steps[index]
-    const time = source.employee_minutes
+    // Minutes are per run, so each step is multiplied by its own number of runs.
+    const time = source.employee_minutes * source.runs
     if ((time > 0 && !step.employees.length) || (source.machine_minutes > 0 && !step.machine)) return null
     for (const employee of step.employees) {
       const rate = rates.get(employee.id)
@@ -78,12 +82,12 @@ export function costEstimate(batch, plan, employees, machines) {
     if (step.machine) {
       const rate = machineRates.get(step.machine.id)
       if (rate == null) return null
-      equipment += Math.round(Number(rate) * 100) * source.machine_minutes
+      equipment += Math.round(Number(rate) * 100) * source.machine_minutes * source.runs
     }
   }
   // Rates are in paise per hour. Round to paise once per cost category.
-  const price = amount => Math.round(amount * plan.count / 60) / 100
-  if (!Number.isSafeInteger((labour + equipment) * plan.count)) return null
+  const price = amount => Math.round(amount / 60) / 100
+  if (!Number.isSafeInteger(labour + equipment)) return null
   return { labour: price(labour), machine: price(equipment) }
 }
 

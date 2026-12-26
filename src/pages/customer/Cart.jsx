@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import api, { getErrorMessage } from '../../api/api'
-import { localTime, money } from '../tenant/format'
+import { localTime, money, qty } from '../tenant/format'
 import { Field, Load, Panel, Table, Title } from '../tenant/ui'
 
 function Checkout({ products }) {
@@ -40,14 +40,21 @@ function Checkout({ products }) {
         <Table columns={['Product', 'Unit price', 'Quantity', 'Amount', 'Action']} rows={cart}
           cells={item => {
             const product = current.get(item.id)
+            // Older cart entries were saved before order_multiple and unit existed.
+            const multiple = product?.order_multiple ?? 1
+            const unit = product?.unit ?? item.unit ?? ''
             return [
               <b key="name">{product?.name ?? item.name}</b>,
               product ? money(product.base_price) : 'Unavailable',
-              <input key="qty" type="number" className="cart-qty" aria-label={'Quantity for ' + item.name}
-                min={1} max={1000000} required defaultValue={item.qty} onChange={event => {
-                  if (!event.target.validity.valid) return
-                  saveCart(cart.map(i => i.id === item.id ? { ...i, qty: event.target.valueAsNumber } : i))
-                }} />,
+              <span key="qty" className="actions">
+                <input type="number" className="cart-qty" aria-label={'Quantity for ' + item.name + ' in ' + unit}
+                  min={multiple} step={multiple} max={1000000} required defaultValue={item.qty}
+                  title={'Multiples of ' + qty(multiple) + ' ' + unit} onChange={event => {
+                    if (!event.target.validity.valid) return
+                    saveCart(cart.map(i => i.id === item.id ? { ...i, qty: event.target.valueAsNumber } : i))
+                  }} />
+                {unit}
+              </span>,
               product ? money(product.base_price * item.qty) : '—',
               <button key="remove" className="danger" type="button"
                 onClick={() => saveCart(cart.filter(i => i.id !== item.id))}>Remove</button>,

@@ -6,7 +6,7 @@ import { Action, Editor, Field, Icon, Load, MachinePicker, Panel, Table, Team, T
 import Stepper from './Stepper'
 import './productDetail.css'
 
-function StepEditor({ step, machines, employees, path, close, saved }) {
+function StepEditor({ step, product, machines, employees, path, close, saved }) {
   async function save(values, form) {
     values.machine_id = Number(values.machine_id) || null
     values.employee_ids = form.getAll('employee_ids').map(Number)
@@ -19,16 +19,19 @@ function StepEditor({ step, machines, employees, path, close, saved }) {
     }
   }
   return <Editor title={step.id ? 'Edit step' : 'Add step'} wide onClose={close} onSave={save}>
-    <p className="notice">All times are in minutes for one standard batch.</p>
+    <p className="notice">All times are in minutes for one run of this step.</p>
+    <Field name="step_name" label="Step name" value={step.step_name} maxLength={150} />
     <div className="fields">
-      <Field name="step_name" label="Step name" value={step.step_name} maxLength={150} />
-      <Field name="duration_minutes" label="Total minutes per batch" type="number" max={100000} value={step.duration_minutes} />
+      <Field name="batch_capacity" label={'Capacity per run (' + product.unit + ')'} type="number" min={1} max={1000000} optional
+        value={step.batch_capacity} hint={'Empty = product\'s batch size (' + qty(product.standard_batch_size) + ' ' + product.unit + ')'} />
+      <Field name="duration_minutes" label="Minutes per run" type="number" max={100000} value={step.duration_minutes} />
       <MachinePicker machines={machines} value={step.machine_id} />
       <Field name="machine_minutes" label="Machine minutes" type="number" max={100000} value={step.machine_minutes ?? 0} />
       <Field name="employees_required" label="Employees required" type="number" max={1000} value={step.employees_required ?? 0} />
       <Field name="employee_minutes" label="Employee minutes" type="number" max={100000} value={step.employee_minutes ?? 0} />
     </div>
     <Field name="required_skill" label="Skill (optional)" optional maxLength={100} value={step.required_skill} />
+    <Field name="instruction" label="Instruction (optional)" type="textarea" optional maxLength={300} value={step.instruction} />
     <Team title="Usual team" employees={employees} ids={step.employee_ids} />
   </Editor>
 }
@@ -59,7 +62,7 @@ function RecipeEditor({ row, materials, steps, path, close, saved }) {
   </Editor>
 }
 
-function StepDetails({ steps, current, machines, employees, path, saved, select, editStep, editRecipe }) {
+function StepDetails({ product, steps, current, machines, employees, path, saved, select, editStep, editRecipe }) {
   const details = useRef(null)
   const index = steps.indexOf(current)
   const previous = steps[index - 1]
@@ -96,12 +99,13 @@ function StepDetails({ steps, current, machines, employees, path, saved, select,
         run={() => remove('/steps/' + current.id, (next ?? previous)?.id ?? null)}>Delete step</Action>
     </>}>
       <div className="summary">
-        <div><small>Per batch</small>{qty(current.duration_minutes)} min</div>
+        <div><small>Per run</small>{qty(current.duration_minutes)} min · {qty(current.batch_capacity ?? product.standard_batch_size)} {product.unit} per run</div>
         <div><small>Skill</small>{current.required_skill || 'Any'}</div>
         <div><small>Machine</small>{machine?.name || 'None'} · {current.machine_minutes} min</div>
         <div><small>Employees</small>{current.employees_required} required · {current.employee_minutes} min</div>
         <div><small>Usual team</small>{team.join(', ') || 'None'}</div>
       </div>
+      {current.instruction && <p className="notice">{current.instruction}</p>}
       <div className="row recipe-heading">
         <h3>Recipe materials</h3>
         <button onClick={() => editRecipe({ step_id: current.id })}>+ Add material</button>
@@ -142,8 +146,8 @@ export default function ProductDetail() {
         </Title>
         <Panel><div className="summary product-summary">
           <div><small>SKU</small><b>{product.sku}</b></div>
-          <div><small>Standard batch</small><b>{qty(product.standard_batch_size)} units</b></div>
-          <div><small>Time per batch</small><b>{steps.reduce((sum, s) => sum + s.duration_minutes, 0)} min</b></div>
+          <div><small>Standard batch</small><b>{qty(product.standard_batch_size)} {product.unit}</b></div>
+          <div><small>Minutes for one run of each step</small><b>{steps.reduce((sum, s) => sum + s.duration_minutes, 0)} min</b></div>
           <div><small>Total steps</small><b>{steps.length}</b></div>
         </div></Panel>
         {!current ? <p className="notice">Add a manufacturing step before planning production for this product.</p> :
@@ -151,9 +155,9 @@ export default function ProductDetail() {
             <Stepper title="Manufacturing steps" steps={steps} current={current} select={select}>
               {s => <small>{qty(s.duration_minutes)} min · {s.materials.length} {s.materials.length === 1 ? 'material' : 'materials'}</small>}
             </Stepper>
-            <StepDetails {...{ steps, current, machines, employees, path, saved, select, editStep, editRecipe }} />
+            <StepDetails {...{ product, steps, current, machines, employees, path, saved, select, editStep, editRecipe }} />
           </div>}
-        {step && <StepEditor {...{ step, machines, employees, path, saved }} close={() => editStep(null)} />}
+        {step && <StepEditor {...{ step, product, machines, employees, path, saved }} close={() => editStep(null)} />}
         {recipe && <RecipeEditor row={recipe} {...{ materials, steps, path, saved }} close={() => editRecipe(null)} />}
       </>
     }}

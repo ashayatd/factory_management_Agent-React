@@ -15,19 +15,33 @@ function editError(error) {
 }
 
 function EditItem({ item, items, close, reload }) {
+  const stocked = item.raw_material_id != null
   const original = purchaseFields(item)
   const [draft, setDraft] = useState(original)
   const patch = changes(original, purchaseFields(draft))
   const total = purchaseAmount(items.map(i => i.id === item.id ? draft : i))
 
   async function save() {
-    await api.patch('/tenant/purchase/item/' + item.id, patch)
-    reload()
+    try {
+      await api.patch('/tenant/purchase/item/' + item.id + (stocked ? '/stocked' : ''), patch)
+      reload()
+    } catch (error) {
+      if (error.response?.status === 409) reload()
+      throw error
+    }
   }
 
-  return <Editor title="Edit purchase item" submit="Save changes" onClose={close} onSave={save}
-    disabled={!Object.keys(patch).length} getSaveError={editError} summary={'Total ' + total}>
-    <PurchaseItemFields item={draft} onChange={setDraft} />
+  return <Editor title={stocked ? 'Edit stocked item' : 'Edit purchase item'} submit="Save changes"
+    onClose={close} onSave={save} disabled={!Object.keys(patch).length} getSaveError={editError}
+    summary={'Purchase total ' + total}>
+    {stocked && <>
+      <div>
+        <b>{item.item_name}</b>
+        <div>Recorded · {qty(item.received_qty)} {item.base_unit} × {money(item.unit_cost)} = {purchaseAmount([item])}</div>
+      </div>
+      <p className="notice">This lot stays in stock. Changing the quantity also updates the amount on hand.</p>
+    </>}
+    <PurchaseItemFields item={draft} onChange={setDraft} stocked={stocked} />
   </Editor>
 }
 
@@ -118,12 +132,18 @@ export default function PurchaseDetail() {
         {purchase.notes && <div><small>Notes</small>{purchase.notes}</div>}
       </div>
     </Panel>
-    {purchase.items.some(i => !i.raw_material_id) && <p className="notice warning">Check each item before adding it to raw materials. Once in stock, the purchase item can no longer be edited.</p>}
+    {purchase.editable_stock_item_ids
+      ? <p className="notice">You can edit a stocked item while its full quantity remains and no production step has used it.</p>
+      : <p className="notice warning">This server only supports editing pending items. Update the server to edit unused stock.</p>}
     <Panel title="Purchased items">
       <Table rows={purchase.items} columns={['Item', 'Quantity', 'Unit cost', 'Amount', 'Expiry', 'Actions']}
         cells={i => [i.item_name, qty(i.received_qty) + ' ' + i.base_unit, money(i.unit_cost), purchaseAmount([i]),
           date(i.expiry_date), i.raw_material_id
-            ? <Status value="stocked" />
+            ? <div className="actions">
+              <Status value="stocked" />
+              {purchase.editable_stock_item_ids?.includes(i.id) &&
+                <button onClick={() => setEditing(i)}>Edit</button>}
+            </div>
             : <div className="actions">
               <button onClick={() => setEditing(i)}>Edit</button>
               <button onClick={() => setAddingId(i.id)}>Add to raw material</button>

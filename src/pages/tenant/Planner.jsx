@@ -20,9 +20,9 @@ function stepChanges(form, batch) {
   return changed
 }
 
-function Review({ batch, employees, machines }) {
+function Review({ batch, unit, employees, machines }) {
   return <section className="stack line-item">
-    <h2>{batch.product_name} · {qty(batch.planned_qty)} {batch.planned_qty === 1 ? 'unit' : 'units'}</h2>
+    <h2>{batch.product_name} · {qty(batch.planned_qty)} {unit}</h2>
     <Warnings items={batch.warnings} />
     {batch.steps.map(step => {
       const key = (batch.order_item_id ?? 'stock') + ':' + step.step_id
@@ -42,7 +42,7 @@ function Review({ batch, employees, machines }) {
   </section>
 }
 
-function PlanForm({ order, products, employees, machines, defaults, close, saved }) {
+function PlanForm({ order, products, catalogue, employees, machines, defaults, close, saved }) {
   const [fromStock, setFromStock] = useState([])
   const [review, setReview] = useState(null)
   const [checked, setChecked] = useState(null)
@@ -71,9 +71,15 @@ function PlanForm({ order, products, employees, machines, defaults, close, saved
     }
     const { data } = await api.post(base + '/plan', body)
     const batches = order ? data.batches : [data]
-    setReview({ batches, original: review?.original ?? batches, warnings: order ? data.warnings : [] })
+    setReview({ batches, original: review?.original ?? batches, warnings: order ? data.warnings : [], productId: body.product_id })
     setChecked(body)
     return false
+  }
+
+  // The plan response has no product id: find it from the order item, or the product that was planned.
+  function unit(batch) {
+    const id = order ? order.items.find(i => i.id === batch.order_item_id)?.product_id : review.productId
+    return catalogue.find(p => p.id === id)?.unit
   }
 
   const action = order ? 'Accept order' : 'Create batch'
@@ -114,13 +120,16 @@ function PlanForm({ order, products, employees, machines, defaults, close, saved
         ? review.batches.length ? 'Plan checked. Review the steps below before confirming.' : 'All items will come from stock. Accepting makes this order ready for delivery.'
         : 'The plan has changed. Check again to update times and warnings.'}</p>
       <Warnings items={review.warnings} />
-      {review.batches.map(b => <Review key={b.order_item_id ?? 'stock'} batch={b} employees={employees} machines={machines} />)}
+      {review.batches.map(b => <Review key={b.order_item_id ?? 'stock'} batch={b} unit={unit(b)} employees={employees} machines={machines} />)}
     </>}
   </Editor>
 }
 
 export default function Planner(props) {
-  return <Load paths={[props.order ? 'product-stock' : 'product', 'employee', 'machine']} close={props.close}>
-    {([products, employees, machines]) => <PlanForm {...props} {...{ products, employees, machines }} />}
+  // Product stock has no unit, so an order plan also loads the product list.
+  const paths = props.order ? ['product-stock', 'employee', 'machine', 'product'] : ['product', 'employee', 'machine']
+  return <Load paths={paths} close={props.close}>
+    {([products, employees, machines, catalogue = products]) =>
+      <PlanForm {...props} {...{ products, catalogue, employees, machines }} />}
   </Load>
 }
